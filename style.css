@@ -1,0 +1,414 @@
+:root {
+  --nacht: #140b07;
+  --holz: #2e1a10;
+  --holz-hell: #4a2c1c;
+  --kante: #6b3f24;
+  --bernstein: #f5a524;
+  --fuchs: #e8692a;
+  --creme: #f6e7cf;
+  --gedaempft: #c9ad8e;
+  --wald: #2f5d3a;
+  --wald-hell: #4f8a5b;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--creme);
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(245, 165, 36, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(47, 93, 58, 0.35), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(47, 93, 58, 0.3), transparent 70%),
+    var(--nacht);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+a { color: var(--bernstein); }
+
+/* ---------- Atmosphäre ---------- */
+#atmo { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+
+.gluehwurm {
+  position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  background: #d8f27a; box-shadow: 0 0 10px 3px rgba(190, 240, 90, 0.55);
+  animation: schweben var(--d) ease-in-out infinite, glimmen 3s ease-in-out infinite;
+  animation-delay: var(--v), var(--v);
+}
+@keyframes schweben {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(var(--x), var(--y)); }
+}
+@keyframes glimmen { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; } }
+
+.flocke {
+  position: absolute; top: -10px; color: rgba(246, 231, 207, 0.7);
+  animation: fallen linear infinite;
+}
+@keyframes fallen { to { transform: translate(var(--x), 105vh) rotate(360deg); } }
+
+/* ---------- Lichterkette ---------- */
+.lichterkette {
+  position: relative; z-index: 2; height: 46px; margin: 0 auto;
+  display: flex; justify-content: space-around; max-width: 1100px;
+}
+.lichterkette::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -30px; height: 50px;
+  border-bottom: 2px solid #3d2a1c; border-radius: 0 0 50% 50%;
+}
+.birne {
+  width: 10px; height: 16px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  margin-top: 12px; position: relative;
+  animation: blinken 2.4s ease-in-out infinite;
+}
+.birne:nth-child(4n+1) { background: var(--bernstein); --g: rgba(245,165,36,.8); }
+.birne:nth-child(4n+2) { background: #e2533a; --g: rgba(226,83,58,.8); animation-delay: .6s; }
+.birne:nth-child(4n+3) { background: #7cc576; --g: rgba(124,197,118,.8); animation-delay: 1.2s; }
+.birne:nth-child(4n)   { background: var(--creme); --g: rgba(246,231,207,.8); animation-delay: 1.8s; }
+.birne:nth-child(odd)  { margin-top: 20px; }
+@keyframes blinken {
+  0%, 100% { box-shadow: 0 0 14px 4px var(--g); opacity: 1; }
+  50% { box-shadow: 0 0 4px 1px var(--g); opacity: .6; }
+}
+
+/* ---------- Kopf ---------- */
+main { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+
+header.kopf { text-align: center; padding: 10px 0 30px; }
+header.kopf img { width: 96px; height: 96px; filter: drop-shadow(0 6px 18px rgba(245,165,36,.35)); }
+.titel {
+  font-family: "Dancing Script", cursive; font-weight: 700;
+  font-size: clamp(3rem, 9vw, 5.5rem); line-height: 1; margin: 4px 0 6px;
+  color: var(--creme); text-shadow: 0 0 24px rgba(245,165,36,.45);
+}
+.untertitel { color: var(--gedaempft); font-size: 1.1rem; margin: 0; }
+.untertitel strong { color: var(--bernstein); font-weight: 700; }
+
+/* ---------- Legende ---------- */
+.legende {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px;
+  margin: 0 0 28px; font-size: .9rem; color: var(--gedaempft);
+}
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.punkt { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* Farben je Art */
+.art-special { --akzent: #f5a524; }
+.art-normal  { --akzent: #e8692a; }
+.art-kurz    { --akzent: #7cc576; }
+.art-off     { --akzent: #b9a0e8; }
+.art-evtl    { --akzent: #c9ad8e; }
+
+/* ---------- Fuchszimmer als Hintergrund ---------- */
+body {
+  background:
+    radial-gradient(ellipse 55% 70% at 50% 45%, rgba(20,11,7,.55), transparent 75%),
+    linear-gradient(180deg, rgba(20,11,7,.15), rgba(20,11,7,.55)),
+    url("assets/zimmer-hintergrund.jpg") center top / cover no-repeat fixed,
+    var(--nacht);
+}
+@media (max-width: 860px) { body { background-attachment: scroll; background-size: auto 100vh; } }
+
+/* ---------- Kalender: Holztürchen aus Bausteinen ---------- */
+.kalender {
+  display: grid; gap: clamp(14px, 2vw, 24px) clamp(20px, 3.4vw, 34px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: 980px; margin: 0 auto; padding-top: 2%;
+}
+@media (max-width: 860px) { .kalender { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .kalender { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.tuer {
+  position: relative; aspect-ratio: 330 / 358; container-type: inline-size; border: none; padding: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit; perspective: 700px; -webkit-tap-highlight-color: transparent;
+  transform: rotate(var(--dreh, 0deg));
+}
+.tuer:focus-visible { outline: 3px solid var(--bernstein); outline-offset: 4px; border-radius: 10px; }
+
+/* Türblatt: Holz + Verzierung + Nummer + Schneekappe */
+.tuer .tuerblatt {
+  position: absolute; inset: 0; display: block; transform-origin: 6% 50%; z-index: 2;
+  transition: transform .7s cubic-bezier(.5, 0, .3, 1), opacity .35s ease .4s;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,.55));
+}
+.tuer .holz { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Etwas in die Breite gezogen: breite, gedrungene Türchen wirken gemütlicher */
+.tuer .holz { scale: 1.14 1; }
+.tuer .tuerblatt .schnee { scale: 1.14 .78; transform-origin: 50% 80%; }
+.tuer .tuerblatt .schnee {
+  position: absolute; left: -4%; width: 108%; z-index: 3; pointer-events: none;
+}
+/* Schnee im warmen Kerzenlicht statt kalt-bläulich */
+.tuer .schnee { filter: sepia(.28) saturate(1.15) brightness(.97); }
+/* Schneekappen einzeln ausgerichtet (aus den Bildern berechnet) */
+.tuer .tuerblatt .schnee.s1 { top: -11.3%; } .tuer .nische .schnee.s1 { top: -9.5%; }
+.tuer .tuerblatt .schnee.s2 { top: -7.2%; } .tuer .nische .schnee.s2 { top: -4.9%; }
+.tuer .tuerblatt .schnee.s3 { top: -8.8%; } .tuer .nische .schnee.s3 { top: -6.1%; }
+.tuer .tuerblatt .schnee.s4 { top: -11.7%; } .tuer .nische .schnee.s4 { top: -10.1%; }
+.tuer .tuerblatt .schnee.s5 { top: -12.3%; } .tuer .nische .schnee.s5 { top: -10.4%; }
+.tuer .tuerblatt .schnee.s6 { top: -10.2%; } .tuer .nische .schnee.s6 { top: -9.2%; }
+.tuer .tuerblatt .schnee.s7 { top: -16.4%; } .tuer .nische .schnee.s7 { top: -15.1%; }
+.tuer .tuerblatt .schnee.s8 { top: -9.0%; } .tuer .nische .schnee.s8 { top: -9.4%; }
+.tuer .nische .schnee.s9 { top: -6.1%; }
+
+.tuer .deko {
+  position: absolute; z-index: 2; top: 12%; width: auto; height: calc(36% * var(--deko-groesse, 1));
+  transform: rotate(var(--deko-dreh, 0deg)); filter: drop-shadow(0 3px 3px rgba(0,0,0,.35));
+}
+.tuer .deko.links { left: -4%; }
+.tuer .deko.rechts { right: -4%; }
+.tuer .deko.haengend { top: 4%; width: auto; height: calc(40% * var(--deko-groesse, 1)); transform: rotate(calc(var(--deko-dreh, 0deg) * .4)); transform-origin: 50% 0; }
+.tuer .deko.haengend.links { left: 8%; }
+.tuer .deko.haengend.rechts { right: 6%; }
+.tuer .deko.haengend.mitte { left: 50%; translate: -50% 0; height: calc(38% * var(--deko-groesse, 1)); }
+.tuer .nummer {
+  position: absolute; left: 0; right: 0; top: 64%; translate: 0 -50%; text-align: center; z-index: 2;
+  font-family: "Dancing Script", cursive; font-weight: 700; font-size: 40cqw; line-height: 1;
+  color: var(--creme);
+  text-shadow: 0 2px 0 rgba(50,20,6,.9), 0 0 2px rgba(50,20,6,.9), 0 0 14px rgba(245,165,36,.35);
+}
+
+/* Nische mit Fuchs (liegt hinter der Tür) */
+.tuer .nische {
+  position: absolute; right: -4%; bottom: -4%; width: 114%; aspect-ratio: 1; z-index: 1; pointer-events: none;
+  opacity: 0; transform: scale(.92); transition: opacity .45s ease .25s, transform .45s cubic-bezier(.2, 1.4, .4, 1) .25s;
+}
+.tuer .nische .fuchs { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
+/* Eigene Kappen für den flachen Rahmen der Nische: liegen direkt auf dem Balken und verdecken den Schnee im Fuchsbild */
+.tuer .nische .schnee { position: absolute; left: 20%; width: 80%; }
+
+/* Schnee rieselt beim Öffnen */
+.tuer .schneefall { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.tuer .krume {
+  position: absolute; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 35% 35%, #fffaf0, #f1e9dc 60%, #cdd3dc);
+  box-shadow: 0 1px 2px rgba(0,0,0,.35);
+  animation: krume var(--d) cubic-bezier(.45, 0, .9, .6) var(--v) forwards;
+}
+@keyframes krume {
+  0% { opacity: 1; transform: translate(0, 0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.7); }
+}
+.tuer .zapfen {
+  position: absolute; top: 3%; width: 4.5cqw; height: 15cqw; opacity: 0;
+  background: linear-gradient(#ffffff, #dcecf7 55%, #a9c9e8);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.3));
+  animation: zapfen 1.3s cubic-bezier(.5, 0, 1, .7) .1s forwards;
+}
+.tuer .schneekugel {
+  position: absolute; left: 26%; top: -14%; width: 15cqw; height: 15cqw; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #eef1f6 55%, #c8d2e2); box-shadow: 0 0 0 .5cqw rgba(40,20,10,.75), 0 3px 6px rgba(0,0,0,.4);
+  animation: schneekugel 1.2s cubic-bezier(.45, 0, .85, .55) .05s forwards;
+}
+@keyframes schneekugel {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-4cqw, 2cqw) rotate(-40deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-12cqw, 110cqw) rotate(-260deg); }
+}
+@keyframes zapfen {
+  0% { opacity: 1; transform: none; }
+  20% { transform: rotate(6deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(105cqw) rotate(var(--dreh, 25deg)); }
+}
+
+.tuer:hover:not(.zu):not(.offen) .tuerblatt { transform: rotateY(-14deg); }
+.tuer.zu { cursor: not-allowed; }
+.tuer.zu .tuerblatt { filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)) brightness(.94); }
+
+.tuer.heute .tuerblatt { filter: drop-shadow(0 0 16px rgba(245,165,36,.85)) drop-shadow(0 0 4px rgba(245,165,36,.9)); animation: leuchten 2.4s ease-in-out infinite; }
+@keyframes leuchten { 50% { filter: drop-shadow(0 0 28px rgba(245,165,36,1)) drop-shadow(0 0 6px rgba(245,165,36,1)); } }
+.tuer .heute-label {
+  position: absolute; bottom: -6%; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 4;
+  font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  background: var(--bernstein); color: var(--holz); padding: 3px 10px; border-radius: 6px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.45), 0 0 14px rgba(245,165,36,.6);
+}
+
+/* Öffnen: Türblatt schwingt nach links auf, Fuchs erscheint */
+.tuer.oeffnet .tuerblatt, .tuer.offen .tuerblatt { transform: rotateY(-105deg); opacity: 0; }
+.tuer.oeffnet .nische, .tuer.offen .nische { opacity: 1; transform: none; }
+.tuer.offen:hover .nische { transform: scale(1.05); transition-delay: 0s; }
+.tuer.offen .tuerblatt { transition: none; }
+.tuer.offen .nische { transition-delay: 0s; }
+.tuer.oeffnet .nische { transition-delay: .25s; }
+
+/* ---------- Kopf über dem Kalender ---------- */
+header.kopf img { width: 110px; height: 110px; }
+.motto {
+  font-family: "Dancing Script", cursive; font-weight: 600; font-size: clamp(1.4rem, 3.4vw, 2rem);
+  color: var(--creme); margin: 0 0 6px; text-shadow: 0 2px 6px rgba(0,0,0,.6);
+}
+.widmung {
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0;
+  font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gedaempft);
+}
+.widmung strong { color: var(--bernstein); }
+.kalender + .widmung { margin-top: 22px; }
+@media (max-width: 520px) { .widmung { font-size: .62rem; letter-spacing: .05em; white-space: nowrap; } .widmung::before, .widmung::after { display: none; } .widmung span::before, .widmung span::after { margin: 0 5px; } }
+.widmung::before, .widmung::after {
+  content: ""; width: clamp(24px, 6vw, 70px); height: 1px;
+  background: linear-gradient(90deg, transparent, var(--bernstein));
+}
+.widmung::after { transform: scaleX(-1); }
+.widmung span::before, .widmung span::after { content: "✦"; color: var(--bernstein); margin: 0 8px; font-size: .9em; }
+
+/* ---------- Quiz ---------- */
+.mitmachen {
+  padding: 14px 16px; border-radius: 14px;
+  background: rgba(88,101,242,.14); box-shadow: inset 0 0 0 1px rgba(88,101,242,.45);
+}
+.mitmachen p { margin: 0; line-height: 1.5; }
+.mitmachen code { background: rgba(0,0,0,.35); color: var(--creme); padding: 1px 6px; border-radius: 6px; font-weight: 800; }
+.mitmachen .knopf { background: #5865f2; color: #fff; box-shadow: 0 4px 0 #3a43b0; }
+.player { margin-top: 4px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.player iframe { width: 100%; height: 100%; border: 0; display: block; }
+.quizfrage { font-size: 1.08rem; font-weight: 700; line-height: 1.45; color: var(--creme); margin: 2px 0 12px; }
+.mitmachen .knopf:active { box-shadow: 0 1px 0 #3a43b0; }
+
+/* ---------- Dialog ---------- */
+dialog {
+  border: none; padding: 0; border-radius: 22px; max-width: 560px; width: calc(100% - 32px);
+  color: var(--creme); background: linear-gradient(170deg, #3a2216, #1d110a);
+  box-shadow: inset 0 0 0 2px var(--kante), 0 30px 80px rgba(0,0,0,.7);
+}
+dialog::backdrop { background: rgba(10, 5, 2, .7); backdrop-filter: blur(3px); }
+dialog[open] { animation: aufklappen .35s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes aufklappen { from { transform: scale(.85) rotate(-2deg); opacity: 0; } }
+
+.dlg { padding: 28px 28px 24px; position: relative; }
+.dlg-zu {
+  position: absolute; top: 12px; right: 14px; background: none; border: none;
+  color: var(--gedaempft); font-size: 1.6rem; cursor: pointer; line-height: 1;
+}
+.dlg-zu:hover { color: var(--creme); }
+.dlg-kopf { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.dlg-kopf img { width: 84px; height: 84px; flex-shrink: 0; }
+.dlg-datum { color: var(--gedaempft); font-size: .95rem; margin: 0; }
+.dlg-titel { font-family: "Dancing Script", cursive; font-size: 2.3rem; margin: 0; line-height: 1.1; }
+.badge {
+  display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; padding: 3px 10px; border-radius: 99px; margin-top: 6px;
+  color: var(--nacht); background: var(--akzent);
+}
+
+.karte {
+  background: rgba(0,0,0,.22); border-radius: 14px; padding: 16px 18px; margin-top: 12px;
+  box-shadow: inset 0 0 0 1px rgba(246,231,207,.08);
+}
+.karte h3 { margin: 0 0 6px; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--bernstein); }
+.karte p { margin: 0; line-height: 1.55; }
+.karte .leise { color: var(--gedaempft); font-style: italic; }
+.karte.gewinn { box-shadow: inset 0 0 0 1px rgba(245,165,36,.35); background: rgba(245,165,36,.08); }
+.karte .gewinn-name { font-size: 1.25rem; font-weight: 800; color: var(--creme); }
+.karte .gewinn-name::before { content: "🎁 "; }
+
+.knopf {
+  display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 99px;
+  border: none; cursor: pointer; font: inherit; font-weight: 800; text-decoration: none;
+  background: var(--bernstein); color: var(--holz);
+  box-shadow: 0 4px 0 #a86a0c; transition: transform .1s ease, box-shadow .1s ease;
+}
+.knopf:hover { transform: translateY(-1px); }
+.knopf:active { transform: translateY(3px); box-shadow: 0 1px 0 #a86a0c; }
+.knopf.zweit { background: transparent; color: var(--creme); box-shadow: inset 0 0 0 2px var(--kante); }
+.knopf.nachfrage { background: #e2533a; color: var(--creme); box-shadow: 0 4px 0 #8f2a17; }
+.knopf[disabled] { opacity: .5; cursor: not-allowed; }
+
+.antwort {
+  margin-top: 10px; font-size: 1.2rem; font-weight: 800; color: var(--bernstein);
+}
+
+footer.fuss { text-align: center; color: var(--gedaempft); font-size: .85rem; margin-top: 40px; }
+footer.fuss a { color: var(--gedaempft); }
+
+.vorschau-hinweis {
+  position: fixed; bottom: 12px; left: 12px; z-index: 5; font-size: .8rem;
+  background: var(--wald); color: var(--creme); padding: 6px 12px; border-radius: 99px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Bühne: auf Querformat-Bildschirmen passt das ganze Zimmer immer ins Fenster ---------- */
+@media (min-aspect-ratio: 6/5) and (min-width: 900px) {
+  body { background: var(--nacht); min-height: 100dvh; display: flex; align-items: center; }
+  body::before { /* verschwommene Fortsetzung des Zimmers links und rechts */
+    content: ""; position: fixed; inset: -60px; z-index: -1;
+    background: url("assets/zimmer-hintergrund.jpg") center / cover no-repeat;
+    filter: blur(24px) brightness(.38) saturate(.9);
+  }
+  .lichterkette { position: fixed; top: 0; left: 0; right: 0; max-width: none; z-index: 3; }
+
+  main.buehne {
+    position: relative; padding: 0; max-width: none; margin: 0 auto;
+    width: min(100vw, 150dvh); aspect-ratio: 3 / 2;
+    background: url("assets/zimmer-hintergrund.jpg") center / 100% 100% no-repeat;
+    container-type: size;
+    box-shadow: 0 0 80px 30px rgba(10, 5, 2, .7);
+  }
+  .wand {
+    position: absolute; left: 25%; right: 23%; top: 7%; bottom: 27%;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2.2cqh;
+  }
+  header.kopf { padding: 0; }
+  header.kopf img { width: 6.5cqh; height: 6.5cqh; margin-top: 1.6cqh; }
+  .wand .titel { font-size: 7cqh; margin: -.4cqh 0 .2cqh; }
+  .wand .motto { font-size: 3.3cqh; margin: 0 0 .6cqh; }
+  .wand .widmung { font-size: 1.3cqh; gap: 1.2cqh; margin-top: 0; letter-spacing: .16em; }
+  .wand .widmung::before, .wand .widmung::after { width: 6cqh; }
+  .kalender { width: 91%; max-width: none; gap: 1.7cqh 2.9cqh; padding-top: 1.5cqh; }
+  .tuer .heute-label { font-size: 1.3cqh; padding: .3cqh 1cqh; }
+  footer.fuss { position: absolute; left: 0; right: 0; bottom: 1.2%; margin: 0; font-size: 1.5cqh; }
+  footer.fuss p { margin: 0; display: inline-block; background: rgba(20,11,7,.6); padding: .4cqh 1.4cqh; border-radius: 99px; }
+}
+
+/* ---------- Eingang zur Spielecke ---------- */
+/* Handy und alles ohne Zimmer-Ansicht: schlichte Zeile unter den Türchen */
+.spielecke-link {
+  display: table; margin: 14px auto 0; padding: .45em 1.1em; border-radius: 99px; font-weight: 800; text-decoration: none;
+  color: var(--creme); background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 1px rgba(245,165,36,.45);
+}
+.spielecke-link:hover { background: rgba(245,165,36,.2); }
+.spiel-fuchs { display: none; }
+
+/* Zimmer-Ansicht am PC: der kleine Fuchs auf dem Fensterbrett ist der Eingang (Maße in % des Zimmerbilds) */
+@media (min-aspect-ratio: 6/5) and (min-width: 900px) {
+  .spielecke-link { display: none; }
+  .spiel-fuchs {
+    display: block; position: absolute; z-index: 2; left: 4.7%; top: 36.6%; width: 8.3%; height: 17.1%;
+    border-radius: 45% 45% 30% 30%; cursor: pointer;
+  }
+  .spiel-fuchs::before {  /* warmes Leuchten beim Drüberfahren */
+    content: ""; position: absolute; inset: -12%; border-radius: 50%; opacity: 0; transition: opacity .25s ease;
+    background: radial-gradient(ellipse at 50% 55%, rgba(255,205,120,.38), rgba(255,170,60,.12) 50%, transparent 70%);
+    mix-blend-mode: screen; pointer-events: none;
+  }
+  .spiel-fuchs:hover::before, .spiel-fuchs:focus-visible::before { opacity: 1; }
+  .spiel-fuchs:focus-visible { outline: 2px solid var(--bernstein); outline-offset: 2px; }
+  /* Gedankenblase: von ChatGPT gemalt (assets/gedankenblase.webp, mit zwei Pünktchen unten links).
+     Das kleine Pünktchen sitzt etwas rechts oberhalb vom Mund des Fuchses. Maße in % der Fuchs-Fläche. */
+  .denk { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .denk .blase {
+    position: absolute; left: 92%; top: -38%; width: 170%; aspect-ratio: 480 / 304;
+    background: url("assets/gedankenblase.webp") 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.4));
+    opacity: 0; transform: scale(.25); transform-origin: 7% 90%;
+    transition: opacity .2s ease, transform .35s cubic-bezier(.3,1.5,.5,1);
+  }
+  .blase-text {
+    /* um die Mitte der Wolke (gemessen 54,6 %, optisch wirkt etwas weiter links besser: 52,8 %) */
+    position: absolute; left: 18.8%; right: 13.2%; top: 10%; bottom: 14.8%; display: grid; place-items: center; text-align: center;
+    font-size: 1.55cqh; font-weight: 600; line-height: 1.2; color: #7a4a24;
+  }
+  .denk.zeigen .blase, .spiel-fuchs:hover .denk .blase, .spiel-fuchs:focus-visible .denk .blase { opacity: 1; transform: none; }
+}
+
