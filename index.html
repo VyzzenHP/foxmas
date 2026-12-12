@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foxmas – Der Adventskalender von SukinaKitsune</title>
+  <meta name="description" content="Jeden Tag ein Türchen: Streams, Gewinne, Quiz und Rätsel im Fuchsbau.">
+  <!-- Link-Vorschau (Discord, WhatsApp, Twitter) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Foxmas">
+  <meta property="og:title" content="Foxmas – Der Adventskalender von SukinaKitsune">
+  <meta property="og:description" content="Jeden Tag ein Türchen: Streams, Gewinne und Rätsel im Fuchsbau. 1.–24. Dezember.">
+  <meta property="og:url" content="https://vyzzenhp.github.io/foxmas/">
+  <meta property="og:image" content="https://vyzzenhp.github.io/foxmas/assets/vorschau.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f5a524">
+  <link rel="icon" href="assets/emotes/PresentForYou.png">
+  <link href="assets/schriften/schriften.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=70">
+</head>
+<body>
+  <div id="atmo" aria-hidden="true"></div>
+  <div class="lichterkette" aria-hidden="true"></div>
+
+  <main class="buehne">
+    <div class="wand">
+      <header class="kopf">
+        <img src="assets/emotes/PresentForYou.png" alt="">
+        <h1 class="titel">Foxmas</h1>
+        <p class="motto">Jeden Tag ein Türchen im Fuchsbau</p>
+      </header>
+
+      <section class="kalender" id="kalender" aria-label="Adventskalender"></section>
+      <p class="widmung"><span>Der Adventskalender von <strong>SukinaKitsune</strong></span></p>
+      <a class="spielecke-link" href="spiele.html">🎲 Zur Spielecke</a>
+    </div>
+
+    <footer class="fuss">
+      <p>Gemacht mit Liebe für die Fuchs-Community · <a id="twitch-link" href="#" target="_blank" rel="noopener">Twitch</a><span id="discord-wrap"> · <a id="discord-link" href="#" target="_blank" rel="noopener">Discord</a></span></p>
+    </footer>
+    <!-- Eingang zur Spielecke: der kleine Fuchs auf dem Fensterbrett (nur in der Zimmer-Ansicht am PC) -->
+    <a class="spiel-fuchs" href="spiele.html" aria-label="Zur Spielecke"><span class="denk" aria-hidden="true"><span class="blase"><span class="blase-text">Lust auf ein<br>Spiel? 🐾</span></span></span></a>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dlg-titel">
+    <div class="dlg" id="dlg-inhalt"></div>
+  </dialog>
+
+  <script src="data.js?v=53-12"></script>
+  <script src="gemeinsam.js?v=47"></script>
+  <script src="app.js?v=61"></script>
+</body>
+</html>

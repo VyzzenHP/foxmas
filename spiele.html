@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spielecke – Foxmas</title>
+  <!-- Link-Vorschau (Discord, WhatsApp, Twitter) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Foxmas">
+  <meta property="og:title" content="Spielecke – Foxmas">
+  <meta property="og:description" content="Fuchs-Memory und Plätzchen fangen: Spieleabend im Fuchsbau.">
+  <meta property="og:url" content="https://vyzzenhp.github.io/foxmas/spiele.html">
+  <meta property="og:image" content="https://vyzzenhp.github.io/foxmas/assets/vorschau.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f5a524">
+  <link rel="icon" href="assets/emotes/Dance.png">
+  <link href="assets/schriften/schriften.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=70">
+  <style>
+    /* Spieleabend am Kamin: links das Spiel (gemalter Filz-Spieltisch bzw. Fangspiel), rechts eine Tafel mit Titel,
+       Umschalter, Stand und Knöpfen. Am Handy alles untereinander. */
+    body:has(main.spiele) { display: block !important; }
+    main.spiele {
+      width: min(100%, 640px); max-width: none; margin: 0 auto; padding: 10px 12px 40px;
+      display: grid; gap: 16px; font-size: 16px;
+    }
+    .zurueck {
+      justify-self: start; display: inline-block; padding: .35em .95em; border-radius: 99px; font-weight: 800; font-size: .9em;
+      color: var(--creme); text-decoration: none; background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 1px rgba(246,231,207,.18);
+    }
+    .zurueck:hover { background: rgba(245,165,36,.18); }
+    .tafel {
+      padding: 1.1em 1.2em; border-radius: 22px; display: flex; flex-direction: column; gap: 1em;
+      background: linear-gradient(165deg, rgba(74,42,24,.94), rgba(32,18,10,.95));
+      box-shadow: inset 0 0 0 1px rgba(245,165,36,.28), 0 14px 40px rgba(0,0,0,.45);
+    }
+    .tafel-kopf { display: flex; align-items: center; gap: .8em; }
+    .tafel-kopf img { width: 3.6em; height: 3.6em; }
+    .tafel-kopf h1 { font-family: "Dancing Script", cursive; font-size: 2.6em; line-height: 1; margin: 0; color: var(--creme); }
+    .tafel-kopf p { margin: .15em 0 0; color: var(--gedaempft); font-size: .95em; }
+    .reiter { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+    .reiter button {
+      font: inherit; font-weight: 800; padding: .65em .5em; border-radius: 14px; cursor: pointer; border: none;
+      background: rgba(0,0,0,.28); color: var(--creme); box-shadow: inset 0 0 0 2px var(--kante);
+    }
+    .reiter button[aria-selected="true"] { background: var(--bernstein); color: var(--holz); box-shadow: 0 4px 0 #a86a0c; }
+    .werte { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; }
+    .wert { background: rgba(0,0,0,.25); border-radius: 14px; padding: .6em .4em; text-align: center; box-shadow: inset 0 0 0 1px rgba(246,231,207,.08); }
+    .wert span { display: block; font-size: .75em; text-transform: uppercase; letter-spacing: .08em; color: var(--gedaempft); }
+    .wert b { display: block; font-size: 1.35em; color: var(--bernstein); margin-top: .1em; }
+    .tafel .knopf { margin: 0; text-align: center; }
+    .anleitung { margin: 0; color: var(--gedaempft); font-size: .9em; line-height: 1.5; }
+    .meldung { margin: 0; min-height: 1.4em; font-weight: 800; color: var(--bernstein); text-align: center; }
+
+    /* ---------- Memory auf dem Filz-Spieltisch ---------- */
+    .tisch {
+      position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 24px; overflow: hidden;
+      background: url("assets/spiele/tisch.webp?v=2") center / cover no-repeat; box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    }
+    .memory {
+      position: absolute; left: 7%; right: 7%; top: 9%; bottom: 9%;
+      display: grid; grid-template-columns: repeat(var(--spalten, 4), 1fr); grid-template-rows: repeat(var(--zeilen, 6), 1fr);
+      gap: 2.2%;
+    }
+    .karte-m { position: relative; border: none; padding: 0; background: none; cursor: pointer; perspective: 800px; min-width: 0; min-height: 0; }
+    .karte-m .innen { position: absolute; inset: 0; transition: transform .45s cubic-bezier(.3,.7,.3,1); transform-style: preserve-3d; }
+    .karte-m.offen .innen, .karte-m.paar .innen { transform: rotateY(180deg); }
+    .karte-m .seite { position: absolute; inset: 0; border-radius: 12%; backface-visibility: hidden; }
+    .karte-m .rueck { background: url("assets/spiele/karte.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+    .karte-m:hover .rueck { filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)) brightness(1.08); }
+    .karte-m .vorn {
+      transform: rotateY(180deg); display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 25%, #fffaf0, #f6e4c2 70%, #ecd3a6);
+      box-shadow: inset 0 0 0 .25em #c9963f, inset 0 0 0 .45em #fff4dd, 0 3px 6px rgba(0,0,0,.45);
+    }
+    .karte-m .vorn img { width: 80%; height: 80%; object-fit: contain; }
+    .karte-m.paar .vorn { box-shadow: inset 0 0 0 .25em var(--bernstein), inset 0 0 0 .45em #fff4dd, 0 0 14px rgba(245,165,36,.75); }
+    .karte-m:focus-visible { outline: 3px solid var(--bernstein); outline-offset: 2px; border-radius: 12%; }
+
+    /* ---------- Plätzchen fangen ---------- */
+    .fang-box { position: relative; width: 100%; aspect-ratio: 600 / 820; border-radius: 24px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+    #fang { display: block; width: 100%; height: 100%; touch-action: none; background: #2a170d; }
+    .ueber { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(20,11,7,.62); }
+    .ueber[hidden] { display: none; }
+    .ueber img { width: 22%; max-width: 150px; }
+    .ueber h2 { font-family: "Dancing Script", cursive; font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 .2em; color: var(--creme); }
+    .ueber p { margin: .2em 1em; color: var(--creme); }
+    .ueber .knopf { margin-top: .8em; font-size: 1.1em; }
+
+    /* ---------- Bestenliste ---------- */
+    .rangliste { border-top: 1px solid rgba(246,231,207,.12); padding-top: .9em; }
+    .rangliste h2 { margin: 0 0 .5em; font-size: 1em; font-weight: 800; color: var(--bernstein); }
+    .rangliste ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .25em; counter-reset: platz; }
+    .rangliste li {
+      counter-increment: platz; display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; gap: .5em; align-items: baseline;
+      padding: .3em .55em; border-radius: 10px; background: rgba(0,0,0,.2); font-size: .92em;
+    }
+    .rangliste li::before { content: counter(platz) "."; font-weight: 800; color: var(--gedaempft); text-align: right; }
+    .rangliste li:nth-child(1)::before { content: "🥇"; } .rangliste li:nth-child(2)::before { content: "🥈"; } .rangliste li:nth-child(3)::before { content: "🥉"; }
+    .rangliste .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rangliste .w { font-weight: 800; color: var(--creme); white-space: nowrap; }
+    .rangliste .w small { font-weight: 600; color: var(--gedaempft); }
+    .rangliste li.ich { background: rgba(245,165,36,.2); box-shadow: inset 0 0 0 1px rgba(245,165,36,.5); }
+    .rangliste .leer { margin: 0; color: var(--gedaempft); font-size: .9em; }
+
+    #eintragen {
+      border: none; border-radius: 22px; padding: 0; max-width: min(92vw, 380px); color: var(--creme);
+      background: linear-gradient(165deg, #4a2a18, #20120a); box-shadow: inset 0 0 0 1px rgba(245,165,36,.35), 0 24px 60px rgba(0,0,0,.6);
+    }
+    #eintragen::backdrop { background: rgba(10,5,2,.6); }
+    #e-form { padding: 1.4em 1.4em 1.2em; display: grid; gap: .7em; text-align: center; }
+    #e-form img { width: 64px; margin: 0 auto; }
+    #e-form h2 { margin: 0; font-family: "Dancing Script", cursive; font-size: 2.2rem; line-height: 1; }
+    #e-form p { margin: 0; }
+    #e-felder { display: grid; gap: .35em; text-align: left; }
+    #e-felder label { font-size: .85rem; font-weight: 800; color: var(--gedaempft); }
+    #e-name {
+      font: inherit; font-size: 16px; padding: .6em .8em; border-radius: 12px; border: 2px solid var(--kante);
+      background: rgba(0,0,0,.3); color: var(--creme);
+    }
+    #e-name:focus { outline: none; border-color: var(--bernstein); }
+    .e-fehler { min-height: 1.2em; color: #ff9c8a; font-size: .85rem; font-weight: 700; }
+    .e-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+    .e-knoepfe .knopf { margin: 0; }
+
+    [data-nur="memory"], [data-nur="fang"] { display: none; }
+    main[data-spiel="memory"] [data-nur="memory"], main[data-spiel="fang"] [data-nur="fang"] { display: revert; }
+    main[data-spiel="memory"] .werte[data-nur="memory"], main[data-spiel="fang"] .werte[data-nur="fang"] { display: grid; }
+
+    /* ---------- Am PC: Spiel groß links, Tafel rechts ---------- */
+    @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+      body:has(main.spiele) .lichterkette { position: fixed; top: 0; left: 0; right: 0; max-width: none; z-index: 3; }
+      main.spiele {
+        --oben: 56px; --unten: 20px; --tafel: clamp(300px, 24vw, 400px);
+        --spiel: min(calc(100dvh - var(--oben) - var(--unten)), calc(100vw - var(--tafel) - 6vw));
+        width: auto; min-height: 100dvh; padding: var(--oben) 2vw var(--unten);
+        grid-template-columns: auto var(--tafel); grid-template-rows: 1fr; align-items: center; justify-content: center;
+        column-gap: clamp(18px, 2vw, 36px); font-size: clamp(14px, 1.05vw, 18px);
+      }
+      .spielflaeche { grid-column: 1; grid-row: 1; }
+      .seite-rechts { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 12px; }
+      .tisch { aspect-ratio: 3 / 2; width: min(calc(100vw - var(--tafel) - 6vw), calc((100dvh - var(--oben) - var(--unten)) * 1.5)); }
+      /* Der Tisch ist im Querformat gemalt: in der Mitte ein freies Filz-Quadrat, die Deko sitzt links und rechts daneben */
+      .memory.gross { left: 26%; right: 26%; top: 14%; bottom: 14%; gap: 1.6%; }
+      .fang-box { aspect-ratio: 3 / 2; width: min(calc(100vw - var(--tafel) - 6vw), calc((100dvh - var(--oben) - var(--unten)) * 1.5)); }
+      main.spiele > .fuss { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="atmo" aria-hidden="true"></div>
+  <div class="lichterkette" aria-hidden="true"></div>
+
+  <main class="spiele" data-spiel="memory">
+    <div class="seite-rechts">
+      <a class="zurueck" id="zurueck" href="index.html">&larr; Zurück zum Kalender</a>
+      <div class="tafel">
+        <div class="tafel-kopf">
+          <img src="assets/emotes/Dance.png" alt="">
+          <div><h1>Spielecke</h1><p>Spieleabend im Fuchsbau</p></div>
+        </div>
+        <div class="reiter" role="tablist">
+          <button role="tab" id="reiter-memory" aria-selected="true">🧠 Memory</button>
+          <button role="tab" id="reiter-fang" aria-selected="false">🧺 Plätzchen</button>
+        </div>
+
+        <div class="werte" data-nur="memory">
+          <div class="wert"><span>Züge</span><b id="m-zuege">0</b></div>
+          <div class="wert"><span>Zeit</span><b id="m-zeit">0:00</b></div>
+          <div class="wert"><span>Bestzeit</span><b id="m-best">–</b></div>
+        </div>
+        <p class="anleitung" data-nur="memory">Finde alle Paare aus Leas Emotes. Dreh immer zwei Karten um. Passen sie, bleiben sie offen.</p>
+        <p class="meldung" id="m-meldung" role="status" data-nur="memory"></p>
+        <button class="knopf" id="m-neu" data-nur="memory">Neues Spiel</button>
+
+        <div class="werte" data-nur="fang">
+          <div class="wert"><span>Punkte</span><b id="f-punkte">0</b></div>
+          <div class="wert"><span>Zeit</span><b id="f-zeit">60</b></div>
+          <div class="wert"><span>Rekord</span><b id="f-best">–</b></div>
+        </div>
+        <p class="anleitung" data-nur="fang">Fang mit dem Korb Lebkuchen (10), Zuckerstangen (5) und Sterne (25). Kohle kostet ein Leben! Steuern mit Maus, Finger oder Pfeiltasten.</p>
+
+        <section class="rangliste" id="rangliste" hidden aria-labelledby="r-titel">
+          <h2 id="r-titel">🏆 Bestenliste</h2>
+          <ol id="r-liste"></ol>
+          <p class="leer" id="r-leer" hidden>Noch keine Einträge. Sei die oder der Erste!</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="spielflaeche">
+      <div class="tisch" data-nur="memory"><div class="memory" id="memory"></div></div>
+
+      <div class="fang-box" data-nur="fang">
+        <canvas id="fang"></canvas>
+        <div class="ueber" id="f-ueber">
+          <div>
+            <img src="assets/spiele/korbfuchs.webp" alt="">
+            <h2 id="f-titel">Plätzchen fangen</h2>
+            <p id="f-text">Hilf dem Fuchs, möglichst viele Plätzchen in seinen Korb zu fangen!</p>
+            <button class="knopf" id="f-start">Los geht's</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="eintragen" aria-labelledby="e-titel">
+      <form id="e-form">
+        <img src="assets/emotes/Hype.png" alt="">
+        <h2 id="e-titel">Geschafft!</h2>
+        <p id="e-text"></p>
+        <div id="e-felder">
+          <label for="e-name">Dein Name für die Bestenliste</label>
+          <input id="e-name" maxlength="16" autocomplete="nickname" spellcheck="false" required>
+          <p class="e-fehler" id="e-fehler" role="alert"></p>
+        </div>
+        <div class="e-knoepfe">
+          <button type="submit" class="knopf" id="e-ok">Eintragen</button>
+          <button type="button" class="knopf zweit" id="e-nein">Nein danke</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="fuss"><p>Gemacht mit Liebe für die Fuchs-Community</p></footer>
+  </main>
+
+  <script src="data.js?v=53-12"></script>
+  <script src="gemeinsam.js?v=47"></script>
+  <script src="spiele.js?v=8"></script>
+</body>
+</html>

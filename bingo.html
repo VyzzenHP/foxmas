@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valorant-Bingo – Foxmas</title>
+  <!-- Link-Vorschau (Discord, WhatsApp, Twitter) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Foxmas">
+  <meta property="og:title" content="Valorant-Bingo – Foxmas">
+  <meta property="og:description" content="Hol dir deine eigene Bingo-Karte und hak ab, was im Stream passiert.">
+  <meta property="og:url" content="https://vyzzenhp.github.io/foxmas/bingo.html">
+  <meta property="og:image" content="https://vyzzenhp.github.io/foxmas/assets/vorschau.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f5a524">
+  <link rel="icon" href="assets/emotes/GG.png">
+  <link href="assets/schriften/schriften.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=70">
+  <style>
+    /* Valorant-Bingo als Bingo-Schein: Papier mit Titelband, FOXES-Kugeln und Marker-Tupfern.
+       Am PC: Spalte "So geht's" links, Schein in der Mitte, Stand und Knöpfe rechts. */
+    :root { --papier: #fbf1de; --papier-rand: #e3c9a1; --tinte: #3b2214; --marker: rgba(232,105,42,.78); }
+    .zurueck {
+      display: inline-block; margin: 8px 0 0; padding: .35em .95em; border-radius: 99px; font-weight: 800; font-size: .9rem;
+      color: var(--creme); text-decoration: none; background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 1px rgba(246,231,207,.18);
+    }
+    .zurueck:hover { background: rgba(245,165,36,.18); }
+
+    main.bingo { max-width: 760px; display: grid; gap: 18px; padding-bottom: 40px; }
+    .spalte { display: flex; flex-direction: column; gap: 14px; }
+    .spalte .zurueck { align-self: flex-start; }
+    .tafel {
+      padding: 1.1em 1.3em; border-radius: 20px; line-height: 1.5;
+      background: linear-gradient(165deg, rgba(74,42,24,.92), rgba(32,18,10,.94));
+      box-shadow: inset 0 0 0 1px rgba(245,165,36,.28), 0 14px 40px rgba(0,0,0,.45);
+    }
+    .tafel h2 { font-family: "Dancing Script", cursive; font-size: 1.9em; margin: 0 0 .3em; color: var(--creme); }
+    .tafel ol { margin: 0; padding-left: 1.3em; }
+    .tafel li { margin: .25em 0; }
+    .tafel li::marker { color: var(--bernstein); font-weight: 800; }
+    .tafel .leise { margin: .7em 0 0; font-size: .85em; }
+
+    /* ---- der Schein ---- */
+    .schein {
+      container-type: inline-size; position: relative; border-radius: 18px; overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,.6), transparent 40%),
+        repeating-linear-gradient(0deg, rgba(120,80,40,.035) 0 2px, transparent 2px 5px),
+        var(--papier);
+      color: var(--tinte);
+      box-shadow: 0 0 0 6px rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.6);
+    }
+    .schein-kopf {
+      display: flex; align-items: center; gap: 3cqw; padding: 2.6cqw 4cqw;
+      background: linear-gradient(135deg, #b8441b, #e8692a 55%, #f5a524);
+      color: #fff6e6; border-bottom: .6cqw dashed rgba(251,241,222,.85);
+    }
+    .schein-kopf img { width: 11cqw; height: 11cqw; filter: drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.35)); }
+    .schein-kopf h1 { margin: 0; font-family: "Dancing Script", cursive; font-size: 8cqw; line-height: 1; text-shadow: 0 .4cqw 0 rgba(90,30,8,.55); }
+    .schein-kopf p { margin: .6cqw 0 0; font-size: 2.3cqw; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .92; }
+    .schein-innen { padding: 3cqw 4cqw 2.4cqw; }
+    .buchstaben, .karte-gitter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.6cqw; }
+    .buchstaben { margin-bottom: 2cqw; justify-items: center; }
+    .buchstaben span {
+      width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center;
+      font-family: "Dancing Script", cursive; font-weight: 700; font-size: 6cqw; line-height: 1; color: #fff6e6;
+      background: radial-gradient(circle at 35% 30%, #ffb347, #e8692a 60%, #a8400f);
+      box-shadow: inset 0 -.6cqw 0 rgba(0,0,0,.2), 0 .5cqw 1cqw rgba(0,0,0,.25);
+    }
+    .zelle {
+      position: relative; aspect-ratio: 1; border: .3cqw solid var(--papier-rand); border-radius: 1.6cqw; padding: 1cqw; cursor: pointer;
+      display: grid; place-items: center; text-align: center;
+      font: 800 2.15cqw/1.2 "Nunito", sans-serif; letter-spacing: .02em; text-transform: uppercase;
+      background: #fffaf0; color: var(--tinte);
+      box-shadow: 0 .4cqw 0 rgba(120,80,40,.15); transition: transform .12s ease, background .2s ease;
+      overflow: hidden; hyphens: auto;
+    }
+    .zelle:hover { transform: translateY(-.3cqw); background: #fff; }
+    .zelle:focus-visible { outline: .6cqw solid var(--bernstein); outline-offset: .3cqw; }
+    .zelle .text { position: relative; z-index: 1; }
+    /* Marker-Tupfer wie beim echten Bingo */
+    .zelle::before {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 82%; aspect-ratio: 1; border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, rgba(245,165,36,.75), var(--marker) 70%, rgba(184,68,27,.7));
+      transform: translate(-50%, -50%) scale(0); transition: transform .25s cubic-bezier(.2,1.5,.4,1);
+    }
+    .zelle.markiert::before { transform: translate(-50%, -50%) scale(1); }
+    .zelle.markiert .text { color: #fff8ec; text-shadow: 0 .2cqw .4cqw rgba(90,30,8,.6); }
+    .zelle .stempel {
+      position: absolute; right: .6cqw; bottom: .6cqw; width: 40%; z-index: 2; pointer-events: none;
+      opacity: 0; transform: scale(1.6) rotate(-20deg); transition: opacity .2s ease, transform .25s cubic-bezier(.2,1.4,.4,1);
+    }
+    .zelle .stempel img { width: 100%; display: block; filter: drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.35)); }
+    .zelle.markiert .stempel { opacity: 1; transform: scale(1) rotate(-8deg); }
+    .zelle.linie { border-color: var(--bernstein); box-shadow: 0 0 0 .4cqw rgba(245,165,36,.55), 0 0 3cqw rgba(245,165,36,.65); }
+    .zelle.frei { cursor: default; background: linear-gradient(160deg, #e8692a, #b8441b); border-color: #a8400f; color: #fff6e6; font-size: 2cqw; }
+    .zelle.frei:hover { transform: none; }
+    .zelle.frei::before { display: none; }
+    .zelle.frei img { width: 62%; display: block; margin: 0 auto .4cqw; }
+    .schein-fuss { display: flex; justify-content: space-between; align-items: center; margin-top: 2.4cqw; font-size: 2.2cqw; color: #8a6a50; }
+    .schein-fuss b { color: var(--tinte); letter-spacing: .12em; }
+
+    /* ---- Stand & Knöpfe ---- */
+    .stand { text-align: center; }
+    .stand .zahl { font-family: "Dancing Script", cursive; font-size: 3.4em; line-height: 1; color: var(--bernstein); text-shadow: 0 0 18px rgba(245,165,36,.45); }
+    .stand .was { font-weight: 800; color: var(--creme); }
+    .stand .fortschritt { height: 10px; border-radius: 99px; background: rgba(0,0,0,.35); margin-top: .8em; overflow: hidden; }
+    .stand .fortschritt span { display: block; height: 100%; background: linear-gradient(90deg, #e8692a, #f5a524); border-radius: inherit; transition: width .3s ease; }
+    .aktionen { display: grid; gap: 10px; }
+    .aktionen .knopf { margin: 0; text-align: center; }
+
+    @media (min-width: 1100px) {
+      body:has(main.bingo) .lichterkette { position: fixed; top: 0; left: 0; right: 0; max-width: none; z-index: 3; }
+      main.bingo {
+        --oben: 64px; --unten: 22px;
+        --schein: min(calc((100dvh - var(--oben) - var(--unten)) / 1.36), 46vw, 820px);
+        max-width: none; min-height: 100dvh; padding: var(--oben) 2vw var(--unten);
+        grid-template-columns: clamp(220px, 17vw, 320px) var(--schein) clamp(220px, 17vw, 320px);
+        justify-content: center; align-items: center; column-gap: clamp(18px, 2.4vw, 44px);
+        font-size: clamp(14px, 1vw, 18px);
+      }
+      main.bingo { --oben: 44px; --unten: 8px; --schein: min(calc(100dvh - var(--oben) - var(--unten)), 52vw, 1000px); }
+
+      /* Am PC: die gemalte Fuchs-Karte (assets/bingo-karte.webp). Titel, FOXES und Begriffe liegen genau auf den gemalten Stellen.
+         Maße in % der Bildbreite, gemessen aus design-entwuerfe/bingo-fuchskarte6.png (1024 px). */
+      .schein {
+        width: var(--schein); aspect-ratio: 1; overflow: visible; border-radius: 0; box-shadow: none;
+        background: url("assets/bingo-karte.webp") 0 0 / 100% 100% no-repeat;
+        filter: drop-shadow(0 20px 40px rgba(0,0,0,.55));
+      }
+      .schein-innen { display: contents; }
+      .schein-kopf {
+        position: absolute; left: 27.05%; top: 18.75%; width: 52.75%; height: 6.55%; padding: 0; gap: 0;
+        justify-content: center; background: none; border: none; color: #8a3a12;
+      }
+      .schein-kopf img, .schein-kopf p { display: none; }
+      .schein-kopf h1 { font-size: 5.6cqw; text-shadow: none; color: #9a3a14; }
+      .buchstaben {
+        position: absolute; left: 25.68%; top: 27.25%; width: 55.18%; height: 5.37%; margin: 0; gap: 1.27cqw; align-items: center;
+      }
+      .buchstaben span { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; font-size: 4.3cqw; color: #fff3e0; text-shadow: 0 .25cqw .5cqw rgba(70,20,5,.7); }
+      .karte-gitter {
+        position: absolute; left: 25.68%; top: 34.67%; width: 55.18%; height: 54.39%;
+        grid-template-rows: repeat(5, minmax(0, 1fr)); column-gap: 1.27cqw; row-gap: 1.27cqw;
+      }
+      .zelle {
+        aspect-ratio: auto; border: none; border-radius: 1.2cqw; background: transparent; box-shadow: none;
+        padding: .4cqw; font-size: 1.58cqw; line-height: 1.12; color: #3b2214;
+      }
+      .zelle:hover { background: rgba(245,165,36,.14); transform: none; }
+      .zelle.linie { box-shadow: 0 0 0 .35cqw var(--bernstein), 0 0 2.4cqw rgba(245,165,36,.7); }
+      .zelle.frei { background: transparent; border: none; color: #7a3410; font-size: 1.4cqw; }
+      .zelle.frei img { width: 58%; }
+      .schein-fuss { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; justify-content: center; gap: 1.5em; font-size: 1.25cqw; color: rgba(255,240,220,.85); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+      .schein-fuss span:last-child { display: none; }
+      .schein-fuss b { color: var(--creme); }
+      main.bingo .fuss { display: none; }
+    }
+    @media (max-width: 1099px) {
+      .links { display: contents; }
+      .links .zurueck { order: -1; justify-self: start; }
+      .schein { order: 1; } .rechts { order: 2; } .links .tafel { order: 3; } main.bingo .fuss { order: 4; }
+      /* Handy und Tablet: dieselbe gemalte Fuchs-Karte, auf den Spielbereich vergrößert (Schwanz und Fellrand links/rechts angeschnitten).
+         --x0 = ab wo das Bild gezeigt wird (in % der Bildbreite), --k = Vergrößerung. Maße wie am PC, nur umgerechnet. */
+      .schein {
+        --k: 1.47; --x0: 19.5;
+        width: min(100%, 560px); justify-self: center; aspect-ratio: 1 / 1.47;
+        overflow: visible; border-radius: 0; box-shadow: none; background: none;
+        filter: drop-shadow(0 16px 30px rgba(0,0,0,.5));
+      }
+      .schein::before {
+        content: ""; position: absolute; inset: 0;
+        background: url("assets/bingo-karte.webp") calc(var(--x0) * var(--k) * -1cqw) 0 / calc(var(--k) * 100cqw) auto no-repeat;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
+                mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
+      }
+      .schein-innen { display: contents; }
+      .schein-kopf {
+        position: absolute; left: calc((27.05 - var(--x0)) * var(--k) * 1cqw); top: calc(18.75 * var(--k) * 1cqw);
+        width: calc(52.75 * var(--k) * 1cqw); height: calc(6.55 * var(--k) * 1cqw); padding: 0; gap: 0;
+        justify-content: center; background: none; border: none; color: #8a3a12;
+      }
+      .schein-kopf img, .schein-kopf p { display: none; }
+      .schein-kopf h1 { font-size: calc(5.6 * var(--k) * 1cqw); text-shadow: none; color: #9a3a14; }
+      .buchstaben {
+        position: absolute; left: calc((25.68 - var(--x0)) * var(--k) * 1cqw); top: calc(27.25 * var(--k) * 1cqw);
+        width: calc(55.18 * var(--k) * 1cqw); height: calc(5.37 * var(--k) * 1cqw); margin: 0; gap: calc(1.27 * var(--k) * 1cqw); align-items: center;
+      }
+      .buchstaben span { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; font-size: calc(4.3 * var(--k) * 1cqw); color: #fff3e0; text-shadow: 0 1px 3px rgba(70,20,5,.7); }
+      .karte-gitter {
+        position: absolute; left: calc((25.68 - var(--x0)) * var(--k) * 1cqw); top: calc(34.67 * var(--k) * 1cqw);
+        width: calc(55.18 * var(--k) * 1cqw); height: calc(54.39 * var(--k) * 1cqw);
+        grid-template-rows: repeat(5, minmax(0, 1fr)); gap: calc(1.27 * var(--k) * 1cqw);
+      }
+      .zelle {
+        aspect-ratio: auto; border: none; border-radius: calc(1.2 * var(--k) * 1cqw); background: transparent; box-shadow: none;
+        padding: calc(.2 * var(--k) * 1cqw); font-size: calc(1.58 * var(--k) * 1cqw); line-height: 1.12; letter-spacing: 0; color: #3b2214;
+        word-break: normal; overflow-wrap: anywhere; hyphens: auto;
+      }
+      .zelle:hover { background: rgba(245,165,36,.14); transform: none; }
+      .zelle.linie { box-shadow: 0 0 0 2px var(--bernstein), 0 0 12px rgba(245,165,36,.7); }
+      .zelle.frei { background: transparent; border: none; color: #7a3410; font-size: calc(1.4 * var(--k) * 1cqw); }
+      .zelle.frei img { width: 58%; }
+      .schein-fuss {
+        position: absolute; left: 0; right: 0; top: calc(100% + 4px); margin: 0; justify-content: center; gap: 1.5em;
+        font-size: .8rem; color: rgba(255,240,220,.75);
+      }
+      .schein-fuss span:last-child { display: none; }
+      .schein-fuss b { color: var(--creme); }
+      .schein { margin-bottom: 1.4em; }
+    }
+
+    .jubel {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; pointer-events: none;
+    }
+    .jubel-box {
+      text-align: center; animation: jubel 2.4s ease forwards;
+    }
+    .jubel-box img { width: 140px; filter: drop-shadow(0 10px 30px rgba(245,165,36,.6)); }
+    .jubel-box div { font-family: "Dancing Script", cursive; font-weight: 700; font-size: clamp(4rem, 14vw, 8rem); color: var(--bernstein); text-shadow: 0 0 30px rgba(245,165,36,.8), 0 4px 0 #7a3c10; line-height: 1; }
+    @keyframes jubel {
+      0% { transform: scale(.3) rotate(-10deg); opacity: 0; }
+      15% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+      25%, 75% { transform: scale(1) rotate(0); opacity: 1; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    .konfetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 19; pointer-events: none; border-radius: 2px; animation: konfetti linear forwards; }
+    @keyframes konfetti { to { transform: translate(var(--x), 110vh) rotate(var(--r)); } }
+
+  </style>
+</head>
+<body>
+  <div id="atmo" aria-hidden="true"></div>
+  <div class="lichterkette" aria-hidden="true"></div>
+
+  <main class="bingo">
+    <div class="spalte links">
+      <a class="zurueck" id="zurueck" href="index.html">&larr; Zurück zum Kalender</a>
+      <div class="tafel">
+        <h2>So geht's</h2>
+        <ol>
+          <li>Schau Leas Valorant-Stream.</li>
+          <li>Passiert etwas, das auf deiner Karte steht? Tipp das Feld an.</li>
+          <li>Fünf in einer Reihe, Spalte oder Diagonale ergeben ein <strong style="color:var(--bernstein)">Bingo</strong>.</li>
+        </ol>
+        <p class="leise">Nur zum Spaß, hier gibt es nichts zu gewinnen. Jede Karte ist einzigartig und bleibt in diesem Browser gespeichert.</p>
+      </div>
+    </div>
+
+    <div class="schein">
+      <div class="schein-kopf">
+        <img src="assets/emotes/GG.png" alt="">
+        <div>
+          <h1>Valorant-Bingo</h1>
+          <p>Foxmas · SukinaKitsune</p>
+        </div>
+      </div>
+      <div class="schein-innen">
+        <div class="buchstaben" aria-hidden="true"><span>F</span><span>O</span><span>X</span><span>E</span><span>S</span></div>
+        <div class="karte-gitter" id="karte" role="grid" aria-label="Bingo-Karte" lang="en"></div>
+        <div class="schein-fuss"><span>Karten-Code: <b id="code"></b></span><span>Viel Glück, Füchschen!</span></div>
+      </div>
+    </div>
+
+    <div class="spalte rechts">
+      <div class="tafel stand" id="zaehler" role="status"></div>
+      <div class="aktionen">
+        <button class="knopf" id="neu">Neue Karte</button>
+        <button class="knopf zweit" id="zuruecksetzen">Häkchen löschen</button>
+      </div>
+    </div>
+
+    <footer class="fuss"><p>Gemacht mit Liebe für die Fuchs-Community · Begriffe nach valorantbingo.com</p></footer>
+  </main>
+
+  <script src="data.js?v=53-12"></script>
+  <script src="gemeinsam.js?v=47"></script>
+  <script src="bingo-optionen.js?v=39"></script>
+  <script src="bingo-emotes.js?v=39"></script>
+  <script src="bingo.js?v=45"></script>
+</body>
+</html>
